@@ -568,7 +568,9 @@ Assert 'sample: DataSource is Sample' $shipped.DataSource 'Sample'
 Assert 'sample: tenant ID is the all-zero placeholder' $shipped.TenantId '00000000-0000-0000-0000-000000000000'
 Assert 'sample: JSON validates against the schema' (SchemaOk $sampleJson) $true
 $regenerated = ConvertTo-EIGMarkdown -Result $shipped
-Assert 'sample: Markdown matches the generator' ($regenerated -ceq (Get-Content -LiteralPath $sampleMdPath -Raw)) $true
+# Line endings depend on the platform and git's checkout settings, so compare with them normalised.
+$nl = { param($t) $t -replace "`r`n", "`n" }
+Assert 'sample: Markdown matches the generator' ((& $nl $regenerated) -ceq (& $nl (Get-Content -LiteralPath $sampleMdPath -Raw))) $true
 
 "passed: $pass   failed: $fail"
 if ($fail -gt 0) { exit 1 }
