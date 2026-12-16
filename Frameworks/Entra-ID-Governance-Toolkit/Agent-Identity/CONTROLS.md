@@ -38,7 +38,7 @@ Each control reports one status per object it evaluates (a **finding**), and an 
 
 **Overall status:** `Fail` if any finding is `Fail`; otherwise `NotAssessable` if any is `NotAssessable`; otherwise `Pass`. A control with no objects to evaluate is `Pass` with zero findings, and the report says so.
 
-**Exceptions** come from an optional JSON file passed with `-ExceptionsPath`. Each entry names the control, the object ID, the reason, the approver and a review date. An entry whose review date has passed is ignored, and the finding is `Fail` with the reason "exception expired". The script never writes exceptions anywhere.
+**Exceptions** come from an optional JSON file passed with `-ExceptionsPath`. Each entry names the control, the object ID, the reason, the approver and a review date. Only a `Fail` can become an `Exception`. An entry is valid through its review date; once that date has passed, the entry is ignored and the finding stays `Fail`, with its reason prefixed "Exception expired (review date …)". The script never writes exceptions anywhere. The file format is in the [README](./README.md#exceptions-file).
 
 ## 3. Controls
 
@@ -53,7 +53,7 @@ Each control reports one status per object it evaluates (a **finding**), and an 
 | **Fail when** | The sponsor list is empty. |
 | **Exception** | A recorded, dated exception (for example, an agent being retired). |
 | **Response** | Assign a sponsor: a user or a supported group (section 1). |
-| **Permission note** | Microsoft documents the agent-identity sponsors read as application-only with AgentIdentity.ReadWrite.All. In testing it worked with delegated read permissions (section 5). |
+| **Permission note** | Microsoft's page for the agent-identity sponsors read lists AgentIdentity.ReadWrite.All. AgentIdentity.Read.All is enough: tested 2026-12-16, both delegated and app-only (section 5). |
 
 ### EIG-AG002: Every sponsor is active and supported
 
@@ -63,7 +63,7 @@ Each control reports one status per object it evaluates (a **finding**), and an 
 | **Applies to** | Each sponsor of each agent identity, blueprint and agent user. One finding per agent, listing every sponsor that fails. An agent with no sponsors is `NotApplicable` here (EIG-AG001 reports it). |
 | **Source** | The sponsors from EIG-AG001; v1.0 `GET /users/{id}?$select=id,displayName,accountEnabled` (v1.0 sponsor objects don't include `accountEnabled`); v1.0 `GET /groups/{id}?$select=id,displayName,groupTypes,securityEnabled,isAssignableToRole,membershipRule` and `GET /groups/{id}/members/$count`. |
 | **Expected** | Users: `accountEnabled` is true. Groups: at least one member, and for agent identities and blueprints a supported type: not role-assignable, and either a Microsoft 365 group (`groupTypes` contains `Unified`) or a dynamic-membership group (`groupTypes` contains `DynamicMembership`). |
-| **Fail when** | A user sponsor is disabled or deleted; a group sponsor is empty or of an unsupported type. |
+| **Fail when** | A user or group sponsor is disabled or no longer exists; a group sponsor is empty or of an unsupported type; a sponsor is a service principal or of an unknown type. Group sponsors of agent users aren't checked for type, because Microsoft allows any group there. |
 | **Exception** | A recorded hand-over in progress. |
 | **Response** | Replace the sponsor. |
 
@@ -74,7 +74,7 @@ Each control reports one status per object it evaluates (a **finding**), and an 
 | **Evidence question** | If a sponsor leaves, will the agent still have an accountable sponsor? |
 | **Applies to** | Agent identities and blueprints with at least one sponsor (agents with none fail EIG-AG001; they are `NotApplicable` here). |
 | **Source** | The active sponsors from EIG-AG002; v1.0 `GET /users/{id}/manager` for user sponsors. |
-| **Expected** | At least one of: two or more active sponsors; an active, supported group sponsor; a user sponsor whose manager is an enabled user. |
+| **Expected** | At least one of: two or more active sponsors; an active, supported group sponsor; a user sponsor whose manager is an enabled user. A manager that isn't a user (for example, a contact) doesn't count. The evidence shows every active user sponsor's manager state. |
 | **Fail when** | None of the three holds: for example, a single user sponsor with no manager. |
 | **Exception** | A recorded owner-of-record decision for a single-sponsor agent. |
 | **Response** | Add a co-sponsor or a group sponsor, or set the sponsor's manager. Configure the Lifecycle Workflows sponsor tasks. |
@@ -89,7 +89,7 @@ Each control reports one status per object it evaluates (a **finding**), and an 
 | **Source** | Conditional Access policies: `conditions.clientApplications.includeAgentIdServicePrincipals`, `excludeAgentIdServicePrincipals` and `agentIdServicePrincipalFilter`. Read from **beta**: these three properties exist only in beta ([conditionalAccessClientApplications](https://learn.microsoft.com/graph/api/resources/conditionalaccessclientapplications?view=graph-rest-beta)); the v1.0 resource has none of them. |
 | **Expected** | At least one policy in state `enabled` includes the agent (`All`, or its ID) and doesn't exclude it. |
 | **Fail when** | No enabled policy includes the agent, or every one that does excludes it. |
-| **Report-only** | A policy in `enabledForReportingButNotEnforced` is listed but doesn't count as coverage. |
+| **Report-only** | A policy in `enabledForReportingButNotEnforced` is listed but doesn't count as coverage. Disabled policies aren't listed. |
 | **Filters** | A policy that uses `agentIdServicePrincipalFilter` (custom security attributes) is listed as **conditional coverage**. The script doesn't read custom security attributes, so it can't tell which agents the filter matches. If that is an agent's only policy, the finding is `NotAssessable`, not `Pass`. |
 | **Exception** | A recorded pilot or rollout window. |
 | **Response** | Deploy and enforce the Conditional Access Baseline's agent policies, [CA-COV011](../../Conditional-Access-Baseline/Policies/CA-COV011-Agents-BlockMediumAndHighRisk.json) and [CA-COV012](../../Conditional-Access-Baseline/Policies/CA-COV012-Agents-AllowOnlyApprovedAgents.md). Agent users are covered by CA-COV013 to COV015, which target users, not agent identities. |
@@ -101,15 +101,15 @@ Each control reports one status per object it evaluates (a **finding**), and an 
 | **Evidence question** | Has every agent that Microsoft Entra ID Protection flags as risky been dealt with? |
 | **Applies to** | Each risky agent record. |
 | **Source** | **beta, preview:** `GET /identityProtection/riskyAgents`; the agent identity's `accountEnabled` (v1.0). Not available in v1.0. |
-| **Expected** | `riskState` is `remediated`, `dismissed` or `confirmedSafe`; or `confirmedCompromised` **and** the agent identity is disabled. |
+| **Expected** | `riskState` is `none`, `remediated`, `dismissed` or `confirmedSafe`; or `confirmedCompromised` **and** the agent identity is disabled or no longer exists. The agent identity is matched by the risky agent's ID, which is the agent identity's object ID (confirmed in a tenant on 2026-12-16). |
 | **Fail when** | `riskState` is `atRisk` (any level); or `confirmedCompromised` while the agent identity is still enabled ("confirmed compromised but still enabled"). |
-| **NotAssessable when** | The read is refused. Delegated access needs Global Reader, Security Reader, Security Operator or Security Administrator, plus IdentityRiskyAgent.Read.All. ID Protection for agents needs Microsoft Entra ID P2 during preview. |
+| **NotAssessable when** | The read is refused, or `riskState` has a value the script doesn't recognise. Delegated access needs Global Reader, Security Reader, Security Operator or Security Administrator, plus IdentityRiskyAgent.Read.All. ID Protection for agents needs Microsoft Entra ID P2 during preview. |
 | **Exception** | A recorded investigation in progress, with a review date. |
 | **Response** | Investigate, then confirm compromised, confirm safe or dismiss; disable an agent confirmed compromised. |
 
 ## 4. Permissions
 
-Delegated scopes the script requests (read-only):
+The script requests these 8 read-only permissions: as delegated scopes when an administrator signs in, or as application permissions (with admin consent) for an app-only run with `-ClientId` and `-CertificateThumbprint`. On 2026-12-16 an app holding only these 8 application permissions produced the same results as a delegated run, with no failed reads.
 
 | Scope | Used by |
 |---|---|
@@ -124,7 +124,7 @@ Delegated scopes the script requests (read-only):
 
 ## 5. Known limits
 
-- **Agent-identity sponsors permission.** Microsoft documents no delegated permission and lists AgentIdentity.ReadWrite.All (application) for this read. In the demo tenant on 2026-12-09 it returned results with delegated permissions, but that token also carried broader scopes, so least privilege isn't proven yet. Until it is, this read is labelled "works in testing; Microsoft documents AgentIdentity.ReadWrite.All".
+- **Agent-identity sponsors permission.** Microsoft's page for this read documents no delegated permission and lists AgentIdentity.ReadWrite.All (application). In testing on 2026-12-16, AgentIdentity.Read.All was enough, both delegated and app-only. If Microsoft enforces its documented permission later, the read is refused and EIG-AG001 to AG003 report those agents as `NotAssessable`, never as `Pass`.
 - **Beta.** EIG-AG004 needs beta because the agent conditions in Conditional Access exist only there; EIG-AG005 depends on a beta, preview API. Beta APIs can change without notice.
 - **Custom security attribute filters** aren't evaluated (EIG-AG004).
 - **Point in time.** The evidence describes the tenant when the script ran.

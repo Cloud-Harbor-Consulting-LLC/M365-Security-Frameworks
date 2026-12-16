@@ -2,7 +2,7 @@
 
 Practical Microsoft Entra ID Governance automation, starting with Access Reviews and extending to Lifecycle Workflows and Privileged Identity Management governance. Part of the Cloud Harbor Consulting M365 Security Frameworks.
 
-> **Status: Preview (v0.1.0-preview)**
+> **Status: Preview (eig-v0.2.0-preview)**
 
 ## What this framework does
 
@@ -11,18 +11,15 @@ Standing access that no one reviews is how guest sprawl and privilege creep take
 ## Scope
 
 - v0.1.0-preview: Access Reviews automation. 2 starter scripts (quarterly guest access review, dormant admin role review).
-- **Agent Identity Governance Delta Pack** (planned, target 2026-12-18, as `eig-v0.2.0-preview`):
-  - 5 to 7 tested, read-only evidence controls (`EIG-AG###`) for Microsoft Entra Agent ID, in `Agent-Identity/`.
-  - **Questions the controls answer:**
-    - Does each agent identity have a sponsor, and technical ownership where policy requires it?
-    - Is each sponsor active, with succession through a supported user or group?
-    - Does agent access expire or have a review path?
-    - Is the agent covered by documented Conditional Access?
-    - Do ownerless, sponsorless or high-risk agents have a defined response?
-  - **Outputs:** JSON and a Markdown administrator report, plus a sanitized sample that is labelled as sample data.
-  - **Not in the first release:** write operations, remediation and identity creation.
-  - **Licensing varies by feature:** Agent ID, Microsoft Entra ID Governance (for Lifecycle Workflows sponsor tasks) and Microsoft Agent 365 are not present in every tenant. Beta Microsoft Graph dependencies will be labelled.
-- v1.0 target: Lifecycle Workflows and PIM governance scripts, and a recurring Access Review over agent identities (candidate EIG-AR003).
+- **v0.2.0-preview: Agent Identity Governance Delta Pack**, in [`Agent-Identity/`](Agent-Identity/README.md). Five read-only evidence controls for Microsoft Entra Agent ID:
+  - **EIG-AG001:** every agent has a sponsor.
+  - **EIG-AG002:** every sponsor is active and supported.
+  - **EIG-AG003:** sponsorship has a succession path.
+  - **EIG-AG004:** Conditional Access covers agents (beta Graph).
+  - **EIG-AG005:** risky agents have a response (beta, preview).
+
+  One script, `Get-EIGAgentEvidence.ps1`, writes the evidence as JSON (with a schema) and a Markdown administrator report. It runs delegated or app-only, with 8 read-only Graph permissions, and never changes the tenant. A sanitized sample of the output, labelled as sample data, is in `Agent-Identity/Examples/`.
+- v1.0 target: Lifecycle Workflows and PIM governance scripts, a recurring Access Review over agent identities (candidate EIG-AR003), and agent controls for technical owners and access-package expiration.
 
 ## Framework principles
 
@@ -38,6 +35,7 @@ Standing access that no one reviews is how guest sprawl and privilege creep take
 | Prefix | Domain |
 |--------|--------|
 | EIG-AR | Access Reviews |
+| EIG-AG | Agent Identity Governance (evidence controls) |
 | EIG-LW | Lifecycle Workflows |
 | EIG-PIM | Privileged Identity Management governance |
 
@@ -47,6 +45,7 @@ Standing access that no one reviews is how guest sprawl and privilege creep take
 |--------|---------|--------|
 | EIG-AR001-QuarterlyGuestAccessReview | Quarterly Access Review of all B2B guests | Available (v0.1.0-preview) |
 | EIG-AR002-DormantAdminRoleReview | Monthly review of admin role assignments dormant 30+ days | Available (v0.1.0-preview) |
+| Agent-Identity/Get-EIGAgentEvidence | Read-only evidence for EIG-AG001 to EIG-AG005 | Preview (v0.2.0-preview) |
 
 ## Business case
 
@@ -57,7 +56,7 @@ Standing access that no one reviews is how guest sprawl and privilege creep take
 
 ## Deployment workflow
 
-Each script is self-invoking. There is no unified deployer at v0.1.0-preview. Access Reviews are recurring configurations rather than one-shot deployments, so an adopter tunes the parameters at the top of each script and runs it once to stand the review up in their tenant. A unified runner may follow in a later release if adopter demand warrants.
+Each script is self-invoking. There is no unified deployer. The Agent Identity evidence script only reads; see [its README](Agent-Identity/README.md) to run it. Access Reviews are recurring configurations rather than one-shot deployments, so an adopter tunes the parameters at the top of each script and runs it once to stand the review up in their tenant. A unified runner may follow in a later release if adopter demand warrants.
 
 ## Prerequisites
 
@@ -65,6 +64,7 @@ Each script is self-invoking. There is no unified deployer at v0.1.0-preview. Ac
 - The `Microsoft.Graph.Authentication` module.
 - A Microsoft Entra ID P2 license (required for Access Reviews and PIM).
 - Microsoft Graph scopes: `AccessReview.ReadWrite.All`, `AccessReview.ReadWrite.Membership`, and `RoleManagement.ReadWrite.Directory` for the dormant admin role review.
+- Agent Identity Delta Pack: Microsoft Entra Agent ID, and 8 read-only Graph permissions listed in [its README](Agent-Identity/README.md#prerequisites).
 
 ## Repository
 

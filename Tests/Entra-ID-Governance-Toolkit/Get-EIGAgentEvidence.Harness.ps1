@@ -556,5 +556,19 @@ $emptyMd = ConvertTo-EIGMarkdown -Result ((ToJson $empty) | ConvertFrom-Json)
 Assert 'md: zero-finding control says so' ($emptyMd -like '*No objects to evaluate. The control passes with zero findings.*') $true
 Assert 'md: pipe in a name is escaped' (Format-EIGCell 'a|b') 'a\|b'
 
+# ── Shipped sample (Examples/) ──────────────────────────────────
+
+# The sample must be labelled Sample, valid against the schema, and its report must be exactly what
+# the shipped generator produces from it (so the two can't drift apart).
+$sampleJsonPath = Join-Path $PackRoot 'Examples' 'SAMPLE-EIGAgentEvidence.json'
+$sampleMdPath = Join-Path $PackRoot 'Examples' 'SAMPLE-EIGAgentEvidence.md'
+$sampleJson = Get-Content -LiteralPath $sampleJsonPath -Raw
+$shipped = $sampleJson | ConvertFrom-Json
+Assert 'sample: DataSource is Sample' $shipped.DataSource 'Sample'
+Assert 'sample: tenant ID is the all-zero placeholder' $shipped.TenantId '00000000-0000-0000-0000-000000000000'
+Assert 'sample: JSON validates against the schema' (SchemaOk $sampleJson) $true
+$regenerated = ConvertTo-EIGMarkdown -Result $shipped
+Assert 'sample: Markdown matches the generator' ($regenerated -ceq (Get-Content -LiteralPath $sampleMdPath -Raw)) $true
+
 "passed: $pass   failed: $fail"
 if ($fail -gt 0) { exit 1 }

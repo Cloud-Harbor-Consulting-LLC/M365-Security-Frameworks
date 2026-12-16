@@ -39,10 +39,10 @@
     { ControlId, ObjectId, Reason, Approver, ReviewDate (yyyy-MM-dd) }. An entry whose review
     date has passed is ignored and the finding stays Fail with "exception expired".
 .PARAMETER ClientId
-    Optional. Application (client) ID of an app registration, for an app-only sign-in with
-    -CertificateThumbprint. Use it to test least privilege: grant the app only the read
-    application permissions listed in CONTROLS.md section 4. Without it, the script signs in
-    delegated with the scopes above.
+    Optional. Application (client) ID of an app registration, for an app-only (unattended)
+    sign-in with -CertificateThumbprint. Grant the app only the 8 read application permissions
+    listed in CONTROLS.md section 4; they are enough for every read (tested 2026-12-16).
+    Without it, the script signs in delegated with the same 8 scopes.
 .PARAMETER CertificateThumbprint
     Thumbprint of the app registration's certificate in the current user's certificate store.
     Required with -ClientId.
@@ -59,7 +59,8 @@
     Requires: PowerShell 7+, Microsoft.Graph.Authentication module
     Scopes:   AgentIdentity.Read.All, AgentIdentityBlueprint.Read.All,
               AgentIdentityBlueprintPrincipal.Read.All, Application.Read.All, User.Read.All,
-              GroupMember.Read.All, Policy.Read.All, IdentityRiskyAgent.Read.All (delegated)
+              GroupMember.Read.All, Policy.Read.All, IdentityRiskyAgent.Read.All
+              (delegated, or the same names as application permissions for app-only)
 #>
 [Diagnostics.CodeAnalysis.SuppressMessageAttribute('PSAvoidUsingWriteHost', '',
     Justification = 'Interactive operator tool. Progress lines go to the host; the evidence goes to the JSON and Markdown files.')]
@@ -1132,7 +1133,7 @@ function ConvertTo-EIGMarkdown {
     & $line
     $inv = Get-EIGProp $Result 'Inventory'
     $risky = if ($null -eq $inv.RiskyAgents) { 'not read' } else { $inv.RiskyAgents }
-    & $line "**Inventory:** $($inv.AgentIdentities) agent identities, $($inv.Blueprints) blueprints, $($inv.BlueprintPrincipals) blueprint principals, $($inv.AgentUsers) agent users, risky agents: $risky."
+    & $line "**Inventory:** agent identities: $($inv.AgentIdentities), blueprints: $($inv.Blueprints), blueprint principals: $($inv.BlueprintPrincipals), agent users: $($inv.AgentUsers), risky agents: $risky."
     & $line
     & $line '**Preview dependencies:**'
     & $line
@@ -1266,7 +1267,8 @@ try {
         -ExceptionsFile $exceptionsFile -AsOf ([datetime]::UtcNow) -MaxPages $MaxPages
 }
 finally {
-    Disconnect-MgGraph -ErrorAction SilentlyContinue | Out-Null
+    # -WarningAction: the SDK can warn that it failed to clear its token cache; harmless here.
+    Disconnect-MgGraph -ErrorAction SilentlyContinue -WarningAction SilentlyContinue | Out-Null
 }
 
 $stamp = [datetime]::UtcNow.ToString('yyyyMMdd-HHmmss')
