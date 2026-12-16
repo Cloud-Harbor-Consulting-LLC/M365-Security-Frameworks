@@ -58,6 +58,7 @@ Scripts and their paired contract documents follow the pattern:
 | Domain | Code | Meaning |
 | --- | --- | --- |
 | Access Reviews | EIG-AR | Recurring access reviews over guests, roles, and group membership |
+| Agent Identity Governance | EIG-AG | Read-only evidence controls for Microsoft Entra Agent ID (v0.2.0-preview; contracts in `Agent-Identity/CONTROLS.md`) |
 | Lifecycle Workflows | EIG-LW | Joiner, mover, leaver automation (deferred past v0.1.0-preview) |
 | PIM governance | EIG-PIM | Privileged Identity Management policy controls (deferred past v0.1.0-preview) |
 

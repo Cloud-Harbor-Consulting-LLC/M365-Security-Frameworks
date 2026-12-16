@@ -1,0 +1,169 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/Cloud-Harbor-Consulting-LLC/M365-Security-Frameworks/Frameworks/Entra-ID-Governance-Toolkit/Agent-Identity/Schemas/EIG-AgentEvidence.schema.json",
+  "title": "EIG Agent Identity Governance evidence",
+  "description": "Output of Get-EIGAgentEvidence.ps1: read-only evidence for controls EIG-AG001 to EIG-AG005. The Markdown report describes the same findings.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["SchemaVersion", "CollectorVersion", "DataSource", "TenantId", "AssessmentDate", "GraphScopesUsed", "PreviewDependencies", "Inventory", "Controls", "Errors"],
+  "properties": {
+    "SchemaVersion": { "const": "1.0" },
+    "CollectorVersion": { "type": "string", "pattern": "^\\d+\\.\\d+\\.\\d+(-preview)?$" },
+    "DataSource": {
+      "description": "Live: read from a tenant. Sample: sanitized example data, never a tenant result.",
+      "enum": ["Live", "Sample"]
+    },
+    "TenantId": { "type": "string" },
+    "TenantName": { "type": ["string", "null"] },
+    "AssessmentDate": { "type": "string", "format": "date-time" },
+    "GraphScopesUsed": { "type": "array", "items": { "type": "string" } },
+    "ExceptionsFile": {
+      "description": "File name of the exceptions file passed with -ExceptionsPath, or null.",
+      "type": ["string", "null"]
+    },
+    "PreviewDependencies": {
+      "description": "Beta or preview APIs the run used, with the control that depends on each.",
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["Api", "ControlIds", "Note"],
+        "properties": {
+          "Api": { "type": "string" },
+          "ControlIds": { "type": "array", "items": { "$ref": "#/$defs/ControlId" } },
+          "Note": { "type": "string" }
+        }
+      }
+    },
+    "Inventory": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["AgentIdentities", "Blueprints", "BlueprintPrincipals", "AgentUsers", "RiskyAgents"],
+      "properties": {
+        "AgentIdentities": { "$ref": "#/$defs/Count" },
+        "Blueprints": { "$ref": "#/$defs/Count" },
+        "BlueprintPrincipals": { "$ref": "#/$defs/Count" },
+        "AgentUsers": { "$ref": "#/$defs/Count" },
+        "RiskyAgents": {
+          "description": "Null when the risky agents read was refused.",
+          "type": ["integer", "null"], "minimum": 0
+        }
+      }
+    },
+    "Controls": {
+      "type": "array",
+      "minItems": 5,
+      "maxItems": 5,
+      "items": { "$ref": "#/$defs/Control" }
+    },
+    "Errors": {
+      "description": "Reads that failed. Each one also makes the affected findings NotAssessable.",
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["Request", "StatusCode", "Message"],
+        "properties": {
+          "Request": { "type": "string" },
+          "StatusCode": { "type": "integer" },
+          "Message": { "type": "string" },
+          "ControlIds": { "type": "array", "items": { "$ref": "#/$defs/ControlId" } }
+        }
+      }
+    }
+  },
+  "$defs": {
+    "ControlId": { "enum": ["EIG-AG001", "EIG-AG002", "EIG-AG003", "EIG-AG004", "EIG-AG005"] },
+    "Status": { "enum": ["Pass", "Fail", "Exception", "NotApplicable", "NotAssessable"] },
+    "OverallStatus": { "enum": ["Pass", "Fail", "NotAssessable"] },
+    "Count": { "type": "integer", "minimum": 0 },
+    "ObjectType": { "enum": ["agentIdentity", "agentIdentityBlueprint", "agentIdentityBlueprintPrincipal", "agentUser", "riskyAgent"] },
+    "Control": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["ControlId", "Title", "Status", "Summary", "ApiVersion", "Preview", "Findings"],
+      "properties": {
+        "ControlId": { "$ref": "#/$defs/ControlId" },
+        "Title": { "type": "string" },
+        "Status": { "$ref": "#/$defs/OverallStatus" },
+        "Summary": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["Pass", "Fail", "Exception", "NotApplicable", "NotAssessable"],
+          "properties": {
+            "Pass": { "$ref": "#/$defs/Count" },
+            "Fail": { "$ref": "#/$defs/Count" },
+            "Exception": { "$ref": "#/$defs/Count" },
+            "NotApplicable": { "$ref": "#/$defs/Count" },
+            "NotAssessable": { "$ref": "#/$defs/Count" }
+          }
+        },
+        "ApiVersion": { "enum": ["v1.0", "beta", "v1.0+beta"] },
+        "Preview": { "description": "True when the control depends on a preview API.", "type": "boolean" },
+        "Findings": { "type": "array", "items": { "$ref": "#/$defs/Finding" } }
+      }
+    },
+    "Finding": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["ObjectType", "ObjectId", "DisplayName", "Status", "Reason", "Evidence"],
+      "properties": {
+        "ObjectType": { "$ref": "#/$defs/ObjectType" },
+        "ObjectId": { "type": "string" },
+        "DisplayName": { "type": "string" },
+        "Status": { "$ref": "#/$defs/Status" },
+        "Reason": { "description": "One sentence a reader can act on, e.g. 'No sponsor.'", "type": "string" },
+        "Evidence": {
+          "description": "The values the status was decided from. Keys depend on the control; see CONTROLS.md.",
+          "type": "object",
+          "properties": {
+            "Sponsors": { "type": "array", "items": { "$ref": "#/$defs/Principal" } },
+            "Policies": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": ["DisplayName", "State", "Match"],
+                "properties": {
+                  "DisplayName": { "type": "string" },
+                  "State": { "enum": ["enabled", "enabledForReportingButNotEnforced", "disabled"] },
+                  "Match": { "enum": ["IncludedAll", "IncludedById", "Excluded", "Filter"] }
+                }
+              }
+            },
+            "RiskLevel": { "type": ["string", "null"] },
+            "RiskState": { "type": ["string", "null"] },
+            "RiskDetail": { "type": ["string", "null"] },
+            "RiskLastUpdated": { "type": ["string", "null"], "format": "date-time" },
+            "AgentEnabled": { "type": ["boolean", "null"] }
+          }
+        },
+        "Exception": {
+          "type": ["object", "null"],
+          "additionalProperties": false,
+          "required": ["Reason", "Approver", "ReviewDate"],
+          "properties": {
+            "Reason": { "type": "string" },
+            "Approver": { "type": "string" },
+            "ReviewDate": { "type": "string", "format": "date" }
+          }
+        }
+      }
+    },
+    "Principal": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["Type", "Id", "DisplayName"],
+      "properties": {
+        "Type": { "enum": ["user", "group", "servicePrincipal", "unknown"] },
+        "Id": { "type": "string" },
+        "DisplayName": { "type": "string" },
+        "Enabled": { "type": ["boolean", "null"] },
+        "GroupKind": { "type": ["string", "null"], "description": "Microsoft365, DynamicSecurity, AssignedSecurity, RoleAssignable or null for users." },
+        "MemberCount": { "type": ["integer", "null"], "minimum": 0 },
+        "Supported": { "type": ["boolean", "null"] },
+        "ManagerEnabled": { "type": ["boolean", "null"], "description": "User sponsors only: whether the sponsor's manager is an enabled user; null when there is no manager." }
+      }
+    }
+  }
+}

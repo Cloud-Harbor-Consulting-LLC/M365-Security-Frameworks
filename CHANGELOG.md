@@ -97,6 +97,38 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ---
 
+## [eig-v0.2.0-preview] - 2026-12-16
+
+The Agent Identity Governance Delta Pack for the Entra ID Governance Toolkit: five read-only evidence controls for Microsoft Entra Agent ID and the script that collects their evidence. Preview: EIG-AG004 and EIG-AG005 depend on beta Microsoft Graph APIs.
+
+### Added
+
+- `Frameworks/Entra-ID-Governance-Toolkit/Agent-Identity/`, the Delta Pack.
+  - `CONTROLS.md`: contracts for **EIG-AG001** every agent has a sponsor, **EIG-AG002** every sponsor is active and supported, **EIG-AG003** sponsorship has a succession path, **EIG-AG004** Conditional Access covers agents, and **EIG-AG005** risky agents have a response. For each: the evidence question, Graph source and version, pass and fail rules, exceptions and response. Also the five statuses (Pass, Fail, Exception, NotApplicable, NotAssessable), the 8 permissions and the known limits.
+  - `Scripts/Get-EIGAgentEvidence.ps1`: the read-only evidence script (GET requests only).
+    - Signs in delegated, or app-only with `-ClientId` and `-CertificateThumbprint`, using the same 8 read-only permissions.
+    - Writes `EIGAgentEvidence-<timestamp>.json` and a Markdown administrator report generated from it.
+    - A refused read becomes `NotAssessable` plus an `Errors` entry, never a pass. Paging stops at a ceiling (`-MaxPages`) by failing the read rather than cutting the inventory short. A throttled read is retried once after `Retry-After`.
+    - Optional `-ExceptionsPath`: dated, approved exceptions, checked before sign-in. An expired exception turns the finding back into a Fail.
+  - `Schemas/EIG-AgentEvidence.schema.json`: JSON Schema 2020-12 for the output, with a required `DataSource` (Live or Sample).
+  - `REPORT-FORMAT.md`: the report layout.
+  - `Examples/`: a sanitized sample of both outputs, from a test-tenant run on 2026-12-16 and labelled as sample data.
+  - `README.md`: prerequisites, delegated and app-only runs, the exceptions file format, outputs.
+- `Tests/Entra-ID-Governance-Toolkit/Get-EIGAgentEvidence.Harness.ps1`: 169 assertions against a simulated Microsoft Graph. They cover every status path of every control, refused reads, paging, throttling, exceptions, schema validity and the report matching the JSON. They also check that the shipped sample is labelled Sample, validates, and is what the script generates. Every assertion was shown to fail against a deliberate break in the code.
+
+### Tested
+
+- Run against a test tenant on 2026-12-16, delegated and then app-only, with an app holding only the 8 read application permissions. Both runs gave identical results with no failed reads.
+- Reading an agent identity's sponsors needed only AgentIdentity.Read.All. Microsoft's page for that read lists AgentIdentity.ReadWrite.All.
+
+### Changed
+
+- `Frameworks/Entra-ID-Governance-Toolkit/README.md`: status `eig-v0.2.0-preview`; the Delta Pack moves from planned to shipped, with 5 controls rather than the planned 5 to 7. Technical owners and access-package expiration move to the v1.0 target. Adds the EIG-AG prefix and the script to the inventory.
+- `Frameworks/Entra-ID-Governance-Toolkit/Design/POLICY-DESIGN.md`: the naming convention adds the EIG-AG domain.
+- `README.md`: the Entra ID Governance Toolkit row shows `eig-v0.2.0-preview` and the Delta Pack.
+
+---
+
 ## [icb-v1.0.0] - 2026-11-24
 
 First full release of the Intune Compliance Baseline: 11 compliance templates across Windows 11, macOS, iOS/iPadOS, Android and Linux, the Deploy-ICBaseline.ps1 deployer and an executive business case. The six Windows templates and ICB-LIN001 are device-validated; ICB-MAC001, ICB-IOS001, ICB-AND001 and ICB-AND002 are tenant-validated, with device validation planned for v1.0.1. No preview Intune capability is included.
@@ -645,7 +677,11 @@ This framework was shaped by the public work of Joey Verlinden, Daniel Chronlund
 
 ---
 
-[Unreleased]: <https://github.com/Cloud-Harbor-Consulting-LLC/M365-Security-Frameworks/compare/ztra-v0.1.1-preview...HEAD>
+[Unreleased]: <https://github.com/Cloud-Harbor-Consulting-LLC/M365-Security-Frameworks/compare/eig-v0.2.0-preview...HEAD>
+
+[eig-v0.2.0-preview]: <https://github.com/Cloud-Harbor-Consulting-LLC/M365-Security-Frameworks/compare/icb-v1.0.0...eig-v0.2.0-preview>
+
+[icb-v1.0.0]: <https://github.com/Cloud-Harbor-Consulting-LLC/M365-Security-Frameworks/compare/ztra-v0.1.1-preview...icb-v1.0.0>
 
 [ztra-v0.1.1-preview]: <https://github.com/Cloud-Harbor-Consulting-LLC/M365-Security-Frameworks/compare/itps-v0.1.1-preview...ztra-v0.1.1-preview>
 

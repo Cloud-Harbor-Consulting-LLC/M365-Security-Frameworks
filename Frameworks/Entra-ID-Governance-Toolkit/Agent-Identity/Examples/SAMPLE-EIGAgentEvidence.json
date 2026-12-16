@@ -1,0 +1,600 @@
+{
+  "SchemaVersion": "1.0",
+  "CollectorVersion": "0.2.0-preview",
+  "DataSource": "Sample",
+  "TenantId": "00000000-0000-0000-0000-000000000000",
+  "TenantName": "Contoso (sample)",
+  "AssessmentDate": "2026-12-16T13:38:32Z",
+  "GraphScopesUsed": [
+    "AgentIdentity.Read.All",
+    "AgentIdentityBlueprint.Read.All",
+    "AgentIdentityBlueprintPrincipal.Read.All",
+    "Application.Read.All",
+    "User.Read.All",
+    "GroupMember.Read.All",
+    "Policy.Read.All",
+    "IdentityRiskyAgent.Read.All"
+  ],
+  "ExceptionsFile": null,
+  "PreviewDependencies": [
+    {
+      "Api": "beta /identity/conditionalAccess/policies",
+      "ControlIds": [
+        "EIG-AG004"
+      ],
+      "Note": "The agent conditions includeAgentIdServicePrincipals, excludeAgentIdServicePrincipals and agentIdServicePrincipalFilter exist only in beta."
+    },
+    {
+      "Api": "beta /identityProtection/riskyAgents",
+      "ControlIds": [
+        "EIG-AG005"
+      ],
+      "Note": "Microsoft Entra ID Protection for agents is in preview and not available in v1.0."
+    }
+  ],
+  "Inventory": {
+    "AgentIdentities": 4,
+    "Blueprints": 1,
+    "BlueprintPrincipals": 3,
+    "AgentUsers": 0,
+    "RiskyAgents": 2
+  },
+  "Controls": [
+    {
+      "ControlId": "EIG-AG001",
+      "Title": "Every agent has a sponsor",
+      "Status": "Pass",
+      "Summary": {
+        "Pass": 5,
+        "Fail": 0,
+        "Exception": 0,
+        "NotApplicable": 3,
+        "NotAssessable": 0
+      },
+      "ApiVersion": "v1.0",
+      "Preview": false,
+      "Findings": [
+        {
+          "ObjectType": "agentIdentity",
+          "ObjectId": "00000000-0000-0000-0000-000000000001",
+          "DisplayName": "Helpdesk Triage Agent (Microsoft Copilot Studio)",
+          "Status": "Pass",
+          "Reason": "1 sponsor(s).",
+          "Evidence": {
+            "Sponsors": [
+              {
+                "Type": "user",
+                "Id": "00000000-0000-0000-0000-000000000002",
+                "DisplayName": "Avery Sample",
+                "Enabled": true,
+                "GroupKind": null,
+                "MemberCount": null,
+                "Supported": true,
+                "ManagerEnabled": null
+              }
+            ]
+          },
+          "Exception": null
+        },
+        {
+          "ObjectType": "agentIdentity",
+          "ObjectId": "00000000-0000-0000-0000-000000000003",
+          "DisplayName": "Policy Review Agent (Microsoft Copilot Studio)",
+          "Status": "Pass",
+          "Reason": "1 sponsor(s).",
+          "Evidence": {
+            "Sponsors": [
+              {
+                "Type": "user",
+                "Id": "00000000-0000-0000-0000-000000000002",
+                "DisplayName": "Avery Sample",
+                "Enabled": true,
+                "GroupKind": null,
+                "MemberCount": null,
+                "Supported": true,
+                "ManagerEnabled": null
+              }
+            ]
+          },
+          "Exception": null
+        },
+        {
+          "ObjectType": "agentIdentity",
+          "ObjectId": "00000000-0000-0000-0000-000000000004",
+          "DisplayName": "Data Classification Advisor (Microsoft Copilot Studio)",
+          "Status": "Pass",
+          "Reason": "1 sponsor(s).",
+          "Evidence": {
+            "Sponsors": [
+              {
+                "Type": "user",
+                "Id": "00000000-0000-0000-0000-000000000002",
+                "DisplayName": "Avery Sample",
+                "Enabled": true,
+                "GroupKind": null,
+                "MemberCount": null,
+                "Supported": true,
+                "ManagerEnabled": null
+              }
+            ]
+          },
+          "Exception": null
+        },
+        {
+          "ObjectType": "agentIdentity",
+          "ObjectId": "00000000-0000-0000-0000-000000000005",
+          "DisplayName": "Config Drift Monitor Identity",
+          "Status": "Pass",
+          "Reason": "1 sponsor(s).",
+          "Evidence": {
+            "Sponsors": [
+              {
+                "Type": "user",
+                "Id": "00000000-0000-0000-0000-000000000002",
+                "DisplayName": "Avery Sample",
+                "Enabled": true,
+                "GroupKind": null,
+                "MemberCount": null,
+                "Supported": true,
+                "ManagerEnabled": null
+              }
+            ]
+          },
+          "Exception": null
+        },
+        {
+          "ObjectType": "agentIdentityBlueprint",
+          "ObjectId": "00000000-0000-0000-0000-000000000006",
+          "DisplayName": "Config Drift Monitor Blueprint",
+          "Status": "Pass",
+          "Reason": "1 sponsor(s).",
+          "Evidence": {
+            "Sponsors": [
+              {
+                "Type": "user",
+                "Id": "00000000-0000-0000-0000-000000000002",
+                "DisplayName": "Avery Sample",
+                "Enabled": true,
+                "GroupKind": null,
+                "MemberCount": null,
+                "Supported": true,
+                "ManagerEnabled": null
+              }
+            ]
+          },
+          "Exception": null
+        },
+        {
+          "ObjectType": "agentIdentityBlueprintPrincipal",
+          "ObjectId": "00000000-0000-0000-0000-000000000007",
+          "DisplayName": "Microsoft Copilot Studio agent identity blueprint",
+          "Status": "NotApplicable",
+          "Reason": "Blueprint principals are exempt from the sponsor requirement.",
+          "Evidence": {},
+          "Exception": null
+        },
+        {
+          "ObjectType": "agentIdentityBlueprintPrincipal",
+          "ObjectId": "00000000-0000-0000-0000-000000000008",
+          "DisplayName": "Config Drift Monitor Blueprint",
+          "Status": "NotApplicable",
+          "Reason": "Blueprint principals are exempt from the sponsor requirement.",
+          "Evidence": {},
+          "Exception": null
+        },
+        {
+          "ObjectType": "agentIdentityBlueprintPrincipal",
+          "ObjectId": "00000000-0000-0000-0000-000000000009",
+          "DisplayName": "Operations Agent Blueprint",
+          "Status": "NotApplicable",
+          "Reason": "Blueprint principals are exempt from the sponsor requirement.",
+          "Evidence": {},
+          "Exception": null
+        }
+      ]
+    },
+    {
+      "ControlId": "EIG-AG002",
+      "Title": "Every sponsor is active and supported",
+      "Status": "Pass",
+      "Summary": {
+        "Pass": 5,
+        "Fail": 0,
+        "Exception": 0,
+        "NotApplicable": 0,
+        "NotAssessable": 0
+      },
+      "ApiVersion": "v1.0",
+      "Preview": false,
+      "Findings": [
+        {
+          "ObjectType": "agentIdentity",
+          "ObjectId": "00000000-0000-0000-0000-000000000001",
+          "DisplayName": "Helpdesk Triage Agent (Microsoft Copilot Studio)",
+          "Status": "Pass",
+          "Reason": "All 1 sponsor(s) active and supported.",
+          "Evidence": {
+            "Sponsors": [
+              {
+                "Type": "user",
+                "Id": "00000000-0000-0000-0000-000000000002",
+                "DisplayName": "Avery Sample",
+                "Enabled": true,
+                "GroupKind": null,
+                "MemberCount": null,
+                "Supported": true,
+                "ManagerEnabled": null
+              }
+            ]
+          },
+          "Exception": null
+        },
+        {
+          "ObjectType": "agentIdentity",
+          "ObjectId": "00000000-0000-0000-0000-000000000003",
+          "DisplayName": "Policy Review Agent (Microsoft Copilot Studio)",
+          "Status": "Pass",
+          "Reason": "All 1 sponsor(s) active and supported.",
+          "Evidence": {
+            "Sponsors": [
+              {
+                "Type": "user",
+                "Id": "00000000-0000-0000-0000-000000000002",
+                "DisplayName": "Avery Sample",
+                "Enabled": true,
+                "GroupKind": null,
+                "MemberCount": null,
+                "Supported": true,
+                "ManagerEnabled": null
+              }
+            ]
+          },
+          "Exception": null
+        },
+        {
+          "ObjectType": "agentIdentity",
+          "ObjectId": "00000000-0000-0000-0000-000000000004",
+          "DisplayName": "Data Classification Advisor (Microsoft Copilot Studio)",
+          "Status": "Pass",
+          "Reason": "All 1 sponsor(s) active and supported.",
+          "Evidence": {
+            "Sponsors": [
+              {
+                "Type": "user",
+                "Id": "00000000-0000-0000-0000-000000000002",
+                "DisplayName": "Avery Sample",
+                "Enabled": true,
+                "GroupKind": null,
+                "MemberCount": null,
+                "Supported": true,
+                "ManagerEnabled": null
+              }
+            ]
+          },
+          "Exception": null
+        },
+        {
+          "ObjectType": "agentIdentity",
+          "ObjectId": "00000000-0000-0000-0000-000000000005",
+          "DisplayName": "Config Drift Monitor Identity",
+          "Status": "Pass",
+          "Reason": "All 1 sponsor(s) active and supported.",
+          "Evidence": {
+            "Sponsors": [
+              {
+                "Type": "user",
+                "Id": "00000000-0000-0000-0000-000000000002",
+                "DisplayName": "Avery Sample",
+                "Enabled": true,
+                "GroupKind": null,
+                "MemberCount": null,
+                "Supported": true,
+                "ManagerEnabled": null
+              }
+            ]
+          },
+          "Exception": null
+        },
+        {
+          "ObjectType": "agentIdentityBlueprint",
+          "ObjectId": "00000000-0000-0000-0000-000000000006",
+          "DisplayName": "Config Drift Monitor Blueprint",
+          "Status": "Pass",
+          "Reason": "All 1 sponsor(s) active and supported.",
+          "Evidence": {
+            "Sponsors": [
+              {
+                "Type": "user",
+                "Id": "00000000-0000-0000-0000-000000000002",
+                "DisplayName": "Avery Sample",
+                "Enabled": true,
+                "GroupKind": null,
+                "MemberCount": null,
+                "Supported": true,
+                "ManagerEnabled": null
+              }
+            ]
+          },
+          "Exception": null
+        }
+      ]
+    },
+    {
+      "ControlId": "EIG-AG003",
+      "Title": "Sponsorship has a succession path",
+      "Status": "Fail",
+      "Summary": {
+        "Pass": 0,
+        "Fail": 5,
+        "Exception": 0,
+        "NotApplicable": 0,
+        "NotAssessable": 0
+      },
+      "ApiVersion": "v1.0",
+      "Preview": false,
+      "Findings": [
+        {
+          "ObjectType": "agentIdentity",
+          "ObjectId": "00000000-0000-0000-0000-000000000001",
+          "DisplayName": "Helpdesk Triage Agent (Microsoft Copilot Studio)",
+          "Status": "Fail",
+          "Reason": "Single active sponsor 'Avery Sample' has no manager.",
+          "Evidence": {
+            "Sponsors": [
+              {
+                "Type": "user",
+                "Id": "00000000-0000-0000-0000-000000000002",
+                "DisplayName": "Avery Sample",
+                "Enabled": true,
+                "GroupKind": null,
+                "MemberCount": null,
+                "Supported": true,
+                "ManagerEnabled": null
+              }
+            ]
+          },
+          "Exception": null
+        },
+        {
+          "ObjectType": "agentIdentity",
+          "ObjectId": "00000000-0000-0000-0000-000000000003",
+          "DisplayName": "Policy Review Agent (Microsoft Copilot Studio)",
+          "Status": "Fail",
+          "Reason": "Single active sponsor 'Avery Sample' has no manager.",
+          "Evidence": {
+            "Sponsors": [
+              {
+                "Type": "user",
+                "Id": "00000000-0000-0000-0000-000000000002",
+                "DisplayName": "Avery Sample",
+                "Enabled": true,
+                "GroupKind": null,
+                "MemberCount": null,
+                "Supported": true,
+                "ManagerEnabled": null
+              }
+            ]
+          },
+          "Exception": null
+        },
+        {
+          "ObjectType": "agentIdentity",
+          "ObjectId": "00000000-0000-0000-0000-000000000004",
+          "DisplayName": "Data Classification Advisor (Microsoft Copilot Studio)",
+          "Status": "Fail",
+          "Reason": "Single active sponsor 'Avery Sample' has no manager.",
+          "Evidence": {
+            "Sponsors": [
+              {
+                "Type": "user",
+                "Id": "00000000-0000-0000-0000-000000000002",
+                "DisplayName": "Avery Sample",
+                "Enabled": true,
+                "GroupKind": null,
+                "MemberCount": null,
+                "Supported": true,
+                "ManagerEnabled": null
+              }
+            ]
+          },
+          "Exception": null
+        },
+        {
+          "ObjectType": "agentIdentity",
+          "ObjectId": "00000000-0000-0000-0000-000000000005",
+          "DisplayName": "Config Drift Monitor Identity",
+          "Status": "Fail",
+          "Reason": "Single active sponsor 'Avery Sample' has no manager.",
+          "Evidence": {
+            "Sponsors": [
+              {
+                "Type": "user",
+                "Id": "00000000-0000-0000-0000-000000000002",
+                "DisplayName": "Avery Sample",
+                "Enabled": true,
+                "GroupKind": null,
+                "MemberCount": null,
+                "Supported": true,
+                "ManagerEnabled": null
+              }
+            ]
+          },
+          "Exception": null
+        },
+        {
+          "ObjectType": "agentIdentityBlueprint",
+          "ObjectId": "00000000-0000-0000-0000-000000000006",
+          "DisplayName": "Config Drift Monitor Blueprint",
+          "Status": "Fail",
+          "Reason": "Single active sponsor 'Avery Sample' has no manager.",
+          "Evidence": {
+            "Sponsors": [
+              {
+                "Type": "user",
+                "Id": "00000000-0000-0000-0000-000000000002",
+                "DisplayName": "Avery Sample",
+                "Enabled": true,
+                "GroupKind": null,
+                "MemberCount": null,
+                "Supported": true,
+                "ManagerEnabled": null
+              }
+            ]
+          },
+          "Exception": null
+        }
+      ]
+    },
+    {
+      "ControlId": "EIG-AG004",
+      "Title": "Conditional Access covers agents",
+      "Status": "Pass",
+      "Summary": {
+        "Pass": 4,
+        "Fail": 0,
+        "Exception": 0,
+        "NotApplicable": 0,
+        "NotAssessable": 0
+      },
+      "ApiVersion": "v1.0+beta",
+      "Preview": true,
+      "Findings": [
+        {
+          "ObjectType": "agentIdentity",
+          "ObjectId": "00000000-0000-0000-0000-000000000001",
+          "DisplayName": "Helpdesk Triage Agent (Microsoft Copilot Studio)",
+          "Status": "Pass",
+          "Reason": "Covered by 1 enabled policy(ies): CA-COV011-Agents-BlockMediumAndHighRisk.",
+          "Evidence": {
+            "Policies": [
+              {
+                "DisplayName": "CA-COV012-Agents-AllowOnlyApprovedAgents",
+                "State": "enabled",
+                "Match": "Filter"
+              },
+              {
+                "DisplayName": "CA-COV011-Agents-BlockMediumAndHighRisk",
+                "State": "enabled",
+                "Match": "IncludedAll"
+              }
+            ]
+          },
+          "Exception": null
+        },
+        {
+          "ObjectType": "agentIdentity",
+          "ObjectId": "00000000-0000-0000-0000-000000000003",
+          "DisplayName": "Policy Review Agent (Microsoft Copilot Studio)",
+          "Status": "Pass",
+          "Reason": "Covered by 1 enabled policy(ies): CA-COV011-Agents-BlockMediumAndHighRisk.",
+          "Evidence": {
+            "Policies": [
+              {
+                "DisplayName": "CA-COV012-Agents-AllowOnlyApprovedAgents",
+                "State": "enabled",
+                "Match": "Filter"
+              },
+              {
+                "DisplayName": "CA-COV011-Agents-BlockMediumAndHighRisk",
+                "State": "enabled",
+                "Match": "IncludedAll"
+              }
+            ]
+          },
+          "Exception": null
+        },
+        {
+          "ObjectType": "agentIdentity",
+          "ObjectId": "00000000-0000-0000-0000-000000000004",
+          "DisplayName": "Data Classification Advisor (Microsoft Copilot Studio)",
+          "Status": "Pass",
+          "Reason": "Covered by 1 enabled policy(ies): CA-COV011-Agents-BlockMediumAndHighRisk.",
+          "Evidence": {
+            "Policies": [
+              {
+                "DisplayName": "CA-COV012-Agents-AllowOnlyApprovedAgents",
+                "State": "enabled",
+                "Match": "Filter"
+              },
+              {
+                "DisplayName": "CA-COV011-Agents-BlockMediumAndHighRisk",
+                "State": "enabled",
+                "Match": "IncludedAll"
+              }
+            ]
+          },
+          "Exception": null
+        },
+        {
+          "ObjectType": "agentIdentity",
+          "ObjectId": "00000000-0000-0000-0000-000000000005",
+          "DisplayName": "Config Drift Monitor Identity",
+          "Status": "Pass",
+          "Reason": "Covered by 1 enabled policy(ies): CA-COV011-Agents-BlockMediumAndHighRisk.",
+          "Evidence": {
+            "Policies": [
+              {
+                "DisplayName": "CA-COV012-Agents-AllowOnlyApprovedAgents",
+                "State": "enabled",
+                "Match": "Filter"
+              },
+              {
+                "DisplayName": "CA-COV011-Agents-BlockMediumAndHighRisk",
+                "State": "enabled",
+                "Match": "IncludedAll"
+              }
+            ]
+          },
+          "Exception": null
+        }
+      ]
+    },
+    {
+      "ControlId": "EIG-AG005",
+      "Title": "Risky agents have a response",
+      "Status": "Pass",
+      "Summary": {
+        "Pass": 2,
+        "Fail": 0,
+        "Exception": 0,
+        "NotApplicable": 0,
+        "NotAssessable": 0
+      },
+      "ApiVersion": "v1.0+beta",
+      "Preview": true,
+      "Findings": [
+        {
+          "ObjectType": "riskyAgent",
+          "ObjectId": "00000000-0000-0000-0000-000000000010",
+          "DisplayName": "Config Drift Monitor Agent",
+          "Status": "Pass",
+          "Reason": "Risk state is dismissed.",
+          "Evidence": {
+            "RiskLevel": "none",
+            "RiskState": "dismissed",
+            "RiskDetail": "adminDismissedRiskForAgent",
+            "RiskLastUpdated": null,
+            "AgentEnabled": null
+          },
+          "Exception": null
+        },
+        {
+          "ObjectType": "riskyAgent",
+          "ObjectId": "00000000-0000-0000-0000-000000000005",
+          "DisplayName": "Config Drift Monitor Identity",
+          "Status": "Pass",
+          "Reason": "Risk state is dismissed.",
+          "Evidence": {
+            "RiskLevel": "none",
+            "RiskState": "dismissed",
+            "RiskDetail": "adminDismissedAllRiskForServicePrincipal",
+            "RiskLastUpdated": null,
+            "AgentEnabled": null
+          },
+          "Exception": null
+        }
+      ]
+    }
+  ],
+  "Errors": []
+}
